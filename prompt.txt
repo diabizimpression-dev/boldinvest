@@ -1,0 +1,9 @@
+Crée la structure complète du projet Boldinvest. Stack : Python 3.11, FastAPI, PostgreSQL, Redis, React Next.js 14, Firebase Auth.
+
+Crée ces fichiers avec du code réel :
+1. requirements.txt avec fastapi uvicorn sqlalchemy asyncpg aioredis pydantic-settings firebase-admin httpx yfinance
+2. docker-compose.yml avec PostgreSQL 15 port 5432 et Redis 7 port 6379
+3. .env.example avec DATABASE_URL REDIS_URL FIREBASE_PROJECT_ID ALPHA_VANTAGE_KEY FMP_KEY
+4. backend/main.py avec FastAPI, CORS, et endpoint GET /health retournant status ok
+5. backend/config/settings.py avec pydantic-settings
+6. backend/models/database.py avec SQLAlchemy async et tables users stocks stock_scores playlists portfolios alerts macro_regimes
