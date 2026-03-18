@@ -1,26 +1,27 @@
+
 interface Props { regime: string; confidence: number; favored: string[] }
 
-const REGIME_CONFIG: Record<string, { color: string; emoji: string }> = {
-  expansion: { color: 'bg-green-900 text-green-300 border-green-700', emoji: '📈' },
-  peak:      { color: 'bg-yellow-900 text-yellow-300 border-yellow-700', emoji: '⚠️' },
-  recession: { color: 'bg-red-900 text-red-300 border-red-700', emoji: '📉' },
-  recovery:  { color: 'bg-blue-900 text-blue-300 border-blue-700', emoji: '🔄' },
+const CFG: Record<string,{color:string;bg:string;border:string;emoji:string}> = {
+  expansion: {color:'#22c55e', bg:'#052e16', border:'#22c55e44', emoji:'📈'},
+  peak:      {color:'#f59e0b', bg:'#2d1a00', border:'#f59e0b44', emoji:'⚠️'},
+  recession: {color:'#ef4444', bg:'#2d0a0a', border:'#ef444444', emoji:'📉'},
+  recovery:  {color:'#3b82f6', bg:'#0c1a3a', border:'#3b82f644', emoji:'🔄'},
 };
 
 export default function MacroBadge({ regime, confidence, favored }: Props) {
-  const cfg = REGIME_CONFIG[regime] || REGIME_CONFIG.expansion;
+  const c = CFG[regime] || CFG.expansion;
   return (
-    <div className={`border rounded-2xl p-4 ${cfg.color}`}>
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-2xl">{cfg.emoji}</span>
+    <div style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:16, padding:'16px 20px' }}>
+      <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:10 }}>
+        <span style={{ fontSize:28 }}>{c.emoji}</span>
         <div>
-          <div className="font-bold capitalize">{regime}</div>
-          <div className="text-xs opacity-70">Confiance : {Math.round(confidence * 100)}% · Source FRED live</div>
+          <div style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:20, fontWeight:700, color:c.color, textTransform:'capitalize' }}>{regime}</div>
+          <div style={{ fontSize:12, color:'#8888aa', marginTop:1 }}>Confiance {Math.round(confidence*100)}% · Source FRED live</div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
         {favored.map(s => (
-          <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-black bg-opacity-30">{s}</span>
+          <span key={s} style={{ background:'#ffffff10', color:c.color, fontSize:11, padding:'3px 10px', borderRadius:20, border:`1px solid ${c.border}` }}>{s}</span>
         ))}
       </div>
     </div>

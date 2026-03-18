@@ -1,59 +1,62 @@
-import InvestScore from './InvestScore';
+
 import { useRouter } from 'next/navigation';
+import InvestScore from './InvestScore';
 
 interface Pillar { score: number; weight: number; contribution: number }
 interface Props {
-  ticker: string;
-  company_name: string;
-  invest_score: number;
-  score_label: string;
-  key_signals?: string[];
-  pillars?: Record<string, Pillar>;
+  ticker: string; company_name: string;
+  invest_score: number; score_label: string;
+  key_signals?: string[]; pillars?: Record<string, Pillar>;
 }
 
-export default function StockCard({ ticker, company_name, invest_score, score_label, key_signals = [], pillars = {} }: Props) {
-  const router = useRouter();
-  const color =
-    invest_score >= 80 ? 'border-green-400 text-green-400' :
-    invest_score >= 65 ? 'border-blue-400 text-blue-400'  :
-    invest_score >= 50 ? 'border-yellow-400 text-yellow-400' :
-    'border-red-400 text-red-400';
+const PILLAR_NAMES: Record<string,string> = {
+  fundamentals:'Fond.', profitability:'Profit.', momentum:'Momentum', institutional:'Inst.', catalysts:'Catal.'
+};
 
-  const labelColor =
-    invest_score >= 80 ? 'text-green-400' :
-    invest_score >= 65 ? 'text-blue-400'  :
-    invest_score >= 50 ? 'text-yellow-400' :
-    'text-red-400';
+export default function StockCard({ ticker, company_name, invest_score, score_label, key_signals=[], pillars={} }: Props) {
+  const router = useRouter();
+  const color = invest_score>=80?'#22c55e':invest_score>=65?'#3b82f6':invest_score>=50?'#f59e0b':'#ef4444';
+  const bgDim = invest_score>=80?'#052e16':invest_score>=65?'#0c1a3a':invest_score>=50?'#2d1a00':'#2d0a0a';
 
   return (
-    <div
-      onClick={() => { if (ticker && ticker !== 'UNDEFINED') router.push(`/stocks/${ticker}`); }}
-      className='bg-gray-900 border border-gray-800 rounded-2xl p-6 flex gap-6 hover:border-gray-600 hover:bg-gray-800 transition cursor-pointer'
-    >
-      <div className={`w-24 h-24 border-4 rounded-full flex flex-col items-center justify-center flex-shrink-0 ${color}`}>
-        <span className='text-2xl font-bold'>{invest_score}</span>
-        <span className='text-xs'>/100</span>
-      </div>
-      <div className='flex-1 min-w-0'>
-        <div className='flex items-baseline gap-2 mb-1'>
-          <span className='text-xl font-bold text-white'>{ticker}</span>
-          <span className='text-sm text-gray-400 truncate'>{company_name}</span>
+    <div onClick={() => router.push(`/stocks/${ticker}`)}
+      style={{ background:'#111118', border:'1px solid #1e1e2e', borderRadius:16, padding:'20px 24px',
+        display:'flex', gap:20, cursor:'pointer', transition:'border-color .2s, transform .1s',
+        animation:'fadeInUp .3s ease forwards' }}
+      onMouseEnter={e=>{(e.currentTarget as HTMLDivElement).style.borderColor='#2a2a3e';(e.currentTarget as HTMLDivElement).style.transform='translateY(-1px)'}}
+      onMouseLeave={e=>{(e.currentTarget as HTMLDivElement).style.borderColor='#1e1e2e';(e.currentTarget as HTMLDivElement).style.transform='translateY(0)'}}>
+
+      <InvestScore score={invest_score} label={score_label} size="lg" />
+
+      <div style={{ flex:1, minWidth:0 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap:10, marginBottom:6 }}>
+          <span style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:22, fontWeight:700, color:'#f0f0ff' }}>{ticker}</span>
+          <span style={{ fontSize:13, color:'#8888aa', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{company_name}</span>
         </div>
-        <div className={`text-xs font-semibold mb-2 ${labelColor}`}>{score_label}</div>
-        <div className='flex flex-wrap gap-2 mb-3'>
-          {key_signals.map((s, i) => (
-            <span key={i} className='text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded-full'>{s}</span>
+
+        <div style={{ display:'inline-block', background:bgDim, color, fontSize:11, fontWeight:600,
+          padding:'2px 10px', borderRadius:20, marginBottom:10, border:`1px solid ${color}44` }}>
+          {score_label}
+        </div>
+
+        <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:12 }}>
+          {key_signals.map((s,i) => (
+            <span key={i} style={{ background:'#16161f', color:'#aaaacc', fontSize:11,
+              padding:'3px 10px', borderRadius:20, border:'1px solid #2a2a3e' }}>{s}</span>
           ))}
         </div>
-        <div className='grid grid-cols-5 gap-1'>
-          {Object.entries(pillars).map(([name, p]) => (
-            <div key={name} className='text-center'>
-              <div className='text-xs text-gray-500 capitalize'>{name.slice(0,4)}</div>
-              <div className='text-sm font-semibold text-white'>{p.score}</div>
-            </div>
-          ))}
+
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:6 }}>
+          {Object.entries(pillars).map(([k, p]) => {
+            const c = p.score>=70?'#22c55e':p.score>=50?'#f59e0b':'#ef4444';
+            return (
+              <div key={k} style={{ background:'#16161f', borderRadius:8, padding:'6px 4px', textAlign:'center' }}>
+                <div style={{ fontSize:10, color:'#55556a', marginBottom:2 }}>{PILLAR_NAMES[k]||k}</div>
+                <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:13, fontWeight:500, color:c }}>{p.score}</div>
+              </div>
+            );
+          })}
         </div>
-        <div className='text-xs text-gray-600 mt-2'>Cliquez pour voir le détail →</div>
       </div>
     </div>
   );

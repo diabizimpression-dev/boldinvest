@@ -1,11 +1,12 @@
-"use client";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import MacroBadge from "@/components/MacroBadge";
-import StockCard from "@/components/StockCard";
-import PlaylistCard from "@/components/PlaylistCard";
 
-const TOP_TICKERS = ["NVDA", "MSFT", "AAPL", "AMD", "ASML", "GOOGL", "META", "JPM", "V", "LLY"];
+'use client';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
+import MacroBadge from '@/components/MacroBadge';
+import StockCard from '@/components/StockCard';
+import PlaylistCard from '@/components/PlaylistCard';
+
+const TOP_TICKERS = ['NVDA','MSFT','AAPL','AMD','ASML','GOOGL','META','JPM','V','LLY'];
 
 export default function Dashboard() {
   const [macro, setMacro]       = useState<any>(null);
@@ -19,61 +20,59 @@ export default function Dashboard() {
         const [m, p] = await Promise.all([api.getMacroRegime(), api.getPlaylists()]);
         setMacro(m);
         setPlaylists(p.playlists);
-
-        // Charger les scores par batch de 3 pour éviter rate limit
         const results: any[] = [];
         for (let i = 0; i < TOP_TICKERS.length; i += 3) {
-          const batch = TOP_TICKERS.slice(i, i + 3);
-          const batchResults = await Promise.allSettled(batch.map(t => api.getStockScore(t)));
-          batchResults.forEach(r => {
-            if (r.status === "fulfilled") results.push(r.value);
-          });
-          if (i + 3 < TOP_TICKERS.length) await new Promise(r => setTimeout(r, 500));
+          const batch = TOP_TICKERS.slice(i, i+3);
+          const res = await Promise.allSettled(batch.map(t => api.getStockScore(t)));
+          res.forEach(r => { if (r.status==='fulfilled') results.push(r.value); });
+          setScores([...results]);
+          if (i+3 < TOP_TICKERS.length) await new Promise(r => setTimeout(r, 600));
         }
-        setScores(results);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
+      } catch(e) { console.error(e); }
+      finally { setLoading(false); }
     }
     load();
   }, []);
 
-  const sorted = [...scores].sort((a, b) => b.invest_score - a.invest_score);
-
-  if (loading) return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
-      <div className="text-white text-xl animate-pulse">Chargement Boldinvest...</div>
-    </div>
-  );
+  const sorted = [...scores].sort((a,b) => b.invest_score - a.invest_score);
 
   return (
-    <main className="min-h-screen bg-black text-white p-6 max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-1">Boldinvest</h1>
-        <p className="text-gray-400">Le Spotify des investissements</p>
+    <main style={{ minHeight:'100vh', background:'#0a0a0f', color:'#f0f0ff', padding:'32px 24px', maxWidth:900, margin:'0 auto' }}>
+
+      {/* Header */}
+      <div style={{ marginBottom:40 }}>
+        <h1 style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:36, fontWeight:700, color:'#f0f0ff', marginBottom:4 }}>Boldinvest</h1>
+        <p style={{ fontSize:14, color:'#8888aa' }}>Le Spotify des investissements · Données temps réel</p>
       </div>
 
+      {/* Macro */}
       {macro && (
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-3 text-gray-300">Régime macro actuel</h2>
+        <section style={{ marginBottom:40 }}>
+          <h2 style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:13, fontWeight:600, color:'#55556a', textTransform:'uppercase', letterSpacing:2, marginBottom:12 }}>Régime macro actuel</h2>
           <MacroBadge regime={macro.regime} confidence={macro.confidence} favored={macro.favored_sectors} />
         </section>
       )}
 
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold mb-1 text-gray-300">Top opportunités</h2>
-        <p className="text-xs text-gray-500 mb-4">{sorted.length} actions analysées · triées par score</p>
-        <div className="flex flex-col gap-4">
-          {sorted.map(s => <StockCard key={s.ticker} {...s} />)}
+      {/* Top opportunités */}
+      <section style={{ marginBottom:40 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:16 }}>
+          <h2 style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:13, fontWeight:600, color:'#55556a', textTransform:'uppercase', letterSpacing:2 }}>Top opportunités</h2>
+          <span style={{ fontSize:12, color:'#55556a' }}>{sorted.length} actions analysées · triées par score</span>
         </div>
+        {loading && sorted.length===0 ? (
+          <div style={{ color:'#55556a', fontSize:14, padding:'40px 0', textAlign:'center' }}>Chargement des scores en cours...</div>
+        ) : (
+          <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+            {sorted.map(s => <StockCard key={s.ticker} {...s} />)}
+          </div>
+        )}
       </section>
 
+      {/* Playlists */}
       <section>
-        <h2 className="text-lg font-semibold mb-3 text-gray-300">Playlists</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {playlists.map((p: any) => <PlaylistCard key={p.id} {...p} />)}
+        <h2 style={{ fontFamily:"'Space Grotesk',sans-serif", fontSize:13, fontWeight:600, color:'#55556a', textTransform:'uppercase', letterSpacing:2, marginBottom:16 }}>Playlists</h2>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:12 }}>
+          {playlists.map((p:any) => <PlaylistCard key={p.id} {...p} />)}
         </div>
       </section>
     </main>
