@@ -1,31 +1,49 @@
-"""Génération des 6 types d'alertes Boldinvest."""
 from datetime import datetime
+from typing import Optional
 
 ALERT_TYPES = {
-    "short_squeeze":      {"priority": "high",   "threshold": {"short_interest": 0.15, "momentum": 0.0}},
-    "earnings_surprise":  {"priority": "high",   "threshold": {"earnings_surprise_prob": 0.75}},
-    "institutional_flow": {"priority": "medium", "threshold": {"institutional_change": 0.80}},
-    "insider_buying":     {"priority": "medium", "threshold": {"insider_buy_value": 100000}},
-    "narrative_momentum": {"priority": "low",    "threshold": {"narrative_change": 0.25}},
-    "score_breakout":     {"priority": "high",   "threshold": {"score_delta_7d": 10}},
+    "short_squeeze":      {"priority": "high",   "label": "Short Squeeze"},
+    "earnings_surprise":  {"priority": "high",   "label": "Earnings Surprise"},
+    "institutional_flow": {"priority": "medium", "label": "Flux Institutionnel"},
+    "insider_buying":     {"priority": "medium", "label": "Achat Insider"},
+    "narrative_momentum": {"priority": "low",    "label": "Narrative Momentum"},
+    "score_breakout":     {"priority": "high",   "label": "Score Breakout"},
 }
 
-def check_short_squeeze(ticker: str, short_interest_pct: float, momentum: float) -> dict | None:
-    if short_interest_pct > 0.15 and momentum > 0:
-        return {
-            "ticker": ticker, "alert_type": "short_squeeze", "priority": "high",
-            "title": f"Potentiel Short Squeeze — {ticker}",
-            "message": f"Short interest élevé ({short_interest_pct:.0%}) avec momentum positif.",
-            "generated_at": datetime.utcnow(),
-        }
-    return None
+def generate_alerts(ticker: str, score: float, insider_count: int,
+                    short_pct: float, eps_growth: float, revenue_growth: float) -> list:
+    alerts = []
 
-def check_score_breakout(ticker: str, old_score: float, new_score: float) -> dict | None:
-    if new_score - old_score >= 10:
-        return {
-            "ticker": ticker, "alert_type": "score_breakout", "priority": "high",
-            "title": f"Signal fort en hausse — {ticker}",
-            "message": f"Score passé de {old_score} à {new_score} en 7 jours.",
-            "generated_at": datetime.utcnow(),
-        }
-    return None
+    if short_pct > 15 and score > 60:
+        alerts.append({
+            "type": "short_squeeze", "priority": "high",
+            "title": f"Short Squeeze potentiel — {ticker}",
+            "message": f"Short interest {short_pct:.1f}% + score fort ({score}/100)",
+            "generated_at": datetime.utcnow().isoformat(),
+        })
+
+    if eps_growth > 0.5:
+        alerts.append({
+            "type": "earnings_surprise", "priority": "high",
+            "title": f"Earnings surprise probable — {ticker}",
+            "message": f"EPS growth +{eps_growth*100:.0f}% dépasse largement les attentes",
+            "generated_at": datetime.utcnow().isoformat(),
+        })
+
+    if insider_count > 0:
+        alerts.append({
+            "type": "insider_buying", "priority": "medium",
+            "title": f"Activité insider détectée — {ticker}",
+            "message": f"{insider_count} transaction(s) Form 4 dans les 90 derniers jours",
+            "generated_at": datetime.utcnow().isoformat(),
+        })
+
+    if revenue_growth > 0.3:
+        alerts.append({
+            "type": "narrative_momentum", "priority": "low",
+            "title": f"Narrative momentum fort — {ticker}",
+            "message": f"Revenue growth +{revenue_growth*100:.0f}% — secteur en expansion",
+            "generated_at": datetime.utcnow().isoformat(),
+        })
+
+    return alerts

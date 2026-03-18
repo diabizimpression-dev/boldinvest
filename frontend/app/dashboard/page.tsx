@@ -5,7 +5,7 @@ import MacroBadge from "@/components/MacroBadge";
 import StockCard from "@/components/StockCard";
 import PlaylistCard from "@/components/PlaylistCard";
 
-const TOP_TICKERS = ["NVDA", "MSFT", "ASML"];
+const TOP_TICKERS = ["NVDA", "ASML"];
 
 export default function Dashboard() {
   const [macro, setMacro]       = useState<any>(null);
