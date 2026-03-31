@@ -1,0 +1,17 @@
+{
+  "model": "claude-sonnet-4-6",
+  "autoUpdatesChannel": "stable",
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(python3 *)",
+      "Bash(curl *)",
+      "Bash(cat *)",
+      "Bash(git *)",
+      "Bash(pkill *)",
+      "Read(**)",
+      "Write(frontend/**)",
+      "Write(backend/**)"
+    ]
+  }
+}

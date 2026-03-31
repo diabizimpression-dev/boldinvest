@@ -1,31 +1,84 @@
-# Boldinvest — Contexte projet IA
+# Boldinvest — Instructions pour Claude Code
 
-## Produit
-SaaS "Spotify des investissements" — score 0-100 par action US basé sur 5 piliers.
+## Contexte produit
+SaaS d'analyse boursière "machine à décision financière".
+Flow : Homepage → Dashboard → Signal → Paywall modal → Checkout.
+Ce n'est PAS un dashboard classique. C'est un moteur de conversion.
 
-## Stack
-- Backend : Python 3.11 / FastAPI / PostgreSQL / Redis
-- Frontend : React / Next.js 14 / Tailwind CSS
-- Auth : Firebase Authentication (JWT)
-- Pipeline : Airflow / cron jobs
+## Stack technique
+- Backend : Python 3.11 / FastAPI / PostgreSQL 15 / Redis 7 / Docker
+- Frontend : Next.js 14 / React / styles inline (pas Tailwind)
+- Auth : Firebase JWT (bypass dev : `Bearer dev`)
+- API data : Alpha Vantage + FRED + SEC EDGAR
+- Ports : Backend 8001, Frontend 3000, Postgres 5432, Redis 6379
 
-## Architecture scoring — 5 piliers
-- Fondamentaux : 30% (revenue_growth, eps_growth, fcf, roe, debt, liquidity)
-- Profitabilité : 15% (gross_margin, operating_margin, net_margin)
-- Momentum : 20% (price_momentum_6m, relative_strength, analyst_revision, volatility)
-- Institutionnels : 15% (institutional_change, insider_buy, short_interest)
-- Catalyseurs : 20% (earnings_surprise, supply_chain, narrative, options_signal)
+## Structure des dossiers
+```
+boldinvest/
+├── backend/
+│   ├── main.py                    # FastAPI entry point
+│   ├── api/routes/                # stocks.py, macro.py, playlists.py
+│   ├── services/scoring_engine.py # Score 0-100, 5 piliers
+│   ├── pipeline/ingestion/        # alpha_vantage.py, fred_macro.py
+│   └── data/universe.py           # 30 tickers US
+└── frontend/
+    ├── app/
+    │   ├── page.tsx               # Homepage (pas de sidebar)
+    │   ├── dashboard/page.tsx     # Cockpit décision
+    │   ├── stocks/[ticker]/page.tsx
+    │   ├── playlists/             # index + [id]
+    │   ├── alertes/page.tsx
+    │   ├── pricing/page.tsx
+    │   └── onboarding/page.tsx
+    ├── components/
+    │   ├── Sidebar.tsx
+    │   ├── PersistentCountdown.tsx
+    │   └── LiveCounterSignal.tsx
+    └── lib/api.ts                 # http://127.0.0.1:8001
+```
 
-## Règles critiques
-1. Chaque endpoint vérifie le JWT Firebase
-2. Score TOUJOURS clippé entre 0.0 et 100.0
-3. Variable NULL → redistribuer son poids proportionnellement
-4. SQLAlchemy async avec asyncpg
-5. Tous les endpoints retournent des Pydantic schemas typés
+## Design system — RÈGLES STRICTES
+- Background : #050508, Cards : #080810, Borders : #1A1A2E
+- Styles inline uniquement (pas de Tailwind, pas de CSS modules)
+- Fonts : Syne (titres), DM Sans (body), DM Mono (monospace)
+- Score colors : vert #00D26A (≥80), bleu #4F8EF7 (≥65), amber #F59E0B (≥50), rouge #EF4444 (<50)
+- UN seul CTA dominant par écran
+- Aucune sidebar sur homepage, onboarding, pricing
 
-## APIs intégrées (Phase 1)
-Yahoo Finance, Alpha Vantage, Financial Modeling Prep, SEC EDGAR, FRED, Firebase, Sendgrid
+## Règles de code
+- Toujours écrire les fichiers Next.js avec `cat >` (jamais heredoc Python avec f-strings)
+- Layouts séparés pour chaque section app/ (avec ou sans Sidebar)
+- Pas de dépendances NPM supplémentaires sans demande explicite
+- Backend : toujours tester avec `curl -H "Authorization: Bearer dev" http://127.0.0.1:8001/...`
 
-## Structure dossiers
-backend/ → main.py, config/, api/, services/, models/, pipeline/
-frontend/ → app/, components/, hooks/, lib/
+## Commandes utiles
+```bash
+# Démarrer tout
+cd ~/boldinvest && sudo docker compose up -d
+uvicorn backend.main:app --reload --port 8001 &
+cd frontend && npm run dev
+
+# Test API
+curl -H "Authorization: Bearer dev" http://127.0.0.1:8001/api/v1/stocks/NVDA/score
+
+# Reset frontend
+pkill -f "next dev"; cd ~/boldinvest/frontend && rm -rf .next && npm run dev
+
+# Git save
+cd ~/boldinvest && git add -A && git commit -m "message"
+```
+
+## Ce qui est fait ✅
+- Homepage avec ticker tape, floating cards, proof section
+- Dashboard : top opportunity dominant + secondaires + alertes + playlists
+- Page /stocks/[ticker] avec paywall modal + countdown + social proof
+- Page /playlists + /playlists/[id]
+- Page /alertes groupées par priorité
+- Page /pricing avec toggle mensuel/annuel + FAQ
+- Page /onboarding tunnel 4 étapes
+- Backend scoring 5 piliers, fallback data NVDA/MSFT/AAPL/AMD/ASML + LLY/AVGO/GOOGL/META/JPM
+
+## Prochaines priorités
+1. Firebase Auth réelle (remplacer Bearer dev)
+2. Stripe checkout (connecter au paywall modal)
+3. Déploiement Vercel (frontend) + Railway (backend)

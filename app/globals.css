@@ -1,0 +1,72 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap');
+
+:root {
+  /* Base */
+  --bg:           #06060B;
+  --bg-card:      #0D0D15;
+  --bg-elevated:  #13131E;
+  --border:       rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.12);
+
+  /* Text */
+  --text-primary:   #F5F5FA;
+  --text-secondary: #7070A0;
+  --text-muted:     #404060;
+
+  /* Accent */
+  --purple:     #6E56CF;
+  --purple-dim: rgba(110,86,207,0.12);
+  --purple-glow:rgba(110,86,207,0.3);
+
+  /* Signals */
+  --green:      #22D07A;
+  --green-dim:  rgba(34,208,122,0.08);
+  --blue:       #4D94FF;
+  --blue-dim:   rgba(77,148,255,0.08);
+  --amber:      #F5A623;
+  --amber-dim:  rgba(245,166,35,0.08);
+  --red:        #FF5A5A;
+  --red-dim:    rgba(255,90,90,0.08);
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  /* Font */
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+
+/* Animations */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }
+@keyframes fadeIn   { from { opacity:0 } to { opacity:1 } }
+@keyframes ticker   { from { transform:translateX(0) } to { transform:translateX(-50%) } }
+@keyframes pulse    { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+@keyframes shimmer  { 0% { background-position:200% 0 } 100% { background-position:-200% 0 } }
+@keyframes scoreIn  { from { stroke-dashoffset: 283 } }
+@keyframes slideIn  { from { opacity:0; transform:translateX(20px) } to { opacity:1; transform:translateX(0) } }
+
+.animate-fade-up    { animation: fadeUp 0.5s ease both; }
+.animate-fade-in    { animation: fadeIn 0.4s ease both; }
+.animate-slide-in   { animation: slideIn 0.35s cubic-bezier(0.4,0,0.2,1) both; }
