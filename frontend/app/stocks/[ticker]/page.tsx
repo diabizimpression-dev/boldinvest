@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import PersistentCountdown from '@/components/PersistentCountdown';
+import LiveCounterSignal from '@/components/LiveCounterSignal';
 
 const scoreColor = (s:number) => s>=80?'#00D26A':s>=65?'#4F8EF7':s>=50?'#F59E0B':'#EF4444';
 const scoreBg    = (s:number) => s>=80?'rgba(0,210,106,.07)':s>=65?'rgba(79,142,247,.07)':s>=50?'rgba(245,158,11,.07)':'rgba(239,68,68,.07)';
@@ -18,27 +20,13 @@ export default function StockPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
   const [showPaywall, setShowPaywall] = useState(false);
-  const [countdown, setCountdown] = useState(299); // 4:59
   const [watchers]  = useState(Math.floor(Math.random()*180)+80);
   const [unlocked]  = useState(Math.floor(Math.random()*14)+6);
-  const timerRef = useRef<any>(null);
 
   useEffect(()=>{
     if(!ticker)return;
     api.getStockScore(ticker).then(setData).catch(()=>setError('Données indisponibles pour '+ticker)).finally(()=>setLoading(false));
   },[ticker]);
-
-  useEffect(()=>{
-    if(showPaywall){
-      timerRef.current = setInterval(()=>setCountdown(c=>c>0?c-1:0),1000);
-    } else {
-      clearInterval(timerRef.current);
-      setCountdown(299);
-    }
-    return ()=>clearInterval(timerRef.current);
-  },[showPaywall]);
-
-  const fmt = (s:number) => `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
 
   if(loading) return(
     <div style={{minHeight:'100vh',background:'#050508',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:"DM Sans,sans-serif"}}>
@@ -65,10 +53,7 @@ export default function StockPage() {
 
             {/* Countdown */}
             <div style={{textAlign:'center',marginBottom:18}}>
-              <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(239,68,68,.08)',border:'1px solid rgba(239,68,68,.25)',borderRadius:12,padding:'7px 16px'}}>
-                <span style={{fontSize:11,color:'#f87171',fontFamily:"DM Mono,monospace",letterSpacing:'.06em'}}>⏱ FENÊTRE SE FERME DANS</span>
-                <span style={{fontSize:18,fontWeight:700,color:'#f87171',fontFamily:"DM Mono,monospace",letterSpacing:'.04em'}}>{fmt(countdown)}</span>
-              </div>
+              <PersistentCountdown storageKey={`bi_cd_${ticker}`} />
             </div>
 
             <div style={{fontSize:9,fontFamily:"DM Mono,monospace",color:'#5B4FE8',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:10,textAlign:'center'}}>
@@ -113,8 +98,8 @@ export default function StockPage() {
 
             {/* Social proof */}
             <div style={{display:'flex',justifyContent:'center',gap:16,marginBottom:16}}>
-              <span style={{fontSize:10,color:'#404055',fontFamily:"DM Mono,monospace"}}>👁 {watchers} utilisateurs regardent</span>
-              <span style={{fontSize:10,color:'#5B4FE8',fontFamily:"DM Mono,monospace"}}>🔓 {unlocked} ont débloqué cette heure</span>
+              <span style={{fontSize:10,color:'#404055',fontFamily:"DM Mono,monospace"}}>👁 <LiveCounterSignal initialCount={watchers} label="regardent" color="#404055" /></span>
+              <span style={{fontSize:10,fontFamily:"DM Mono,monospace"}}>🔓 <LiveCounterSignal initialCount={unlocked} label="débloqué cette heure" color="#5B4FE8" /></span>
             </div>
 
             <button style={{width:'100%',padding:'14px',background:'linear-gradient(135deg,#5B4FE8,#7C6FF0)',color:'#fff',border:'none',borderRadius:12,fontSize:14,fontWeight:700,cursor:'pointer',fontFamily:"DM Sans,sans-serif",boxShadow:'0 0 30px #5B4FE844',marginBottom:8,transition:'transform .15s'}}
