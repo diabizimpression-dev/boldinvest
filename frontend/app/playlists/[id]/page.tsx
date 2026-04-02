@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
 const META: Record<string,{name:string,desc:string,tag:string,g:string,e:string}> = {
   'ai-boom':           {name:'AI Explosion',       desc:'Leaders de la révolution IA · Accumulation institutionnelle détectée',       tag:'Haute croissance', g:'linear-gradient(135deg,#4338ca,#7c3aed)', e:'🤖'},
@@ -22,8 +23,7 @@ export default function PlaylistDetail() {
 
   useEffect(()=>{
     if(!id)return;
-    fetch('http://127.0.0.1:8001/api/v1/playlists/'+id,{headers:{Authorization:'Bearer dev'}})
-      .then(r=>r.json()).then(setData).finally(()=>setLoading(false));
+    api.getPlaylist(id).then(setData).finally(()=>setLoading(false));
   },[id]);
 
   return (

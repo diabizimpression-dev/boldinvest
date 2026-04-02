@@ -12,4 +12,5 @@ export const api = {
   getMacroRegime: () => apiFetch('/api/v1/macro/regime'),
   getStockScore:  (ticker: string) => apiFetch(`/api/v1/stocks/${ticker}/score`),
   getPlaylists:   () => apiFetch('/api/v1/playlists'),
+  getPlaylist:    (id: string) => apiFetch(`/api/v1/playlists/${id}`),
 };
